@@ -1,0 +1,77 @@
+<title>Agentic RAG Legal VN — Mockup</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1d2129;--line:#2a2f3a;--txt:#e6e9ef;--muted:#8b93a3;--accent:#4f9cf9;--good:#3fb950;--amber:#d29922;--purple:#a371f7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;padding:24px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card h2{font-size:14px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+  .tag.mvp{background:#173a26;color:var(--good)}
+  .tag.soon{background:#3a2f17;color:var(--amber)}
+  .cap{color:var(--muted);font-size:12px;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.best td{background:#13251c}
+  .bar{height:7px;border-radius:4px;background:var(--accent)}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);margin:2px 3px 2px 0}
+  .qbox{display:flex;gap:8px;margin-bottom:8px}
+  .qbox input{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--txt)}
+  .btn{background:var(--accent);border:none;color:#fff;padding:0 16px;border-radius:8px;font-weight:600}
+  .ans{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;margin-top:8px}
+  .src{font-size:11px;color:var(--muted);border-left:2px solid var(--accent);padding-left:8px;margin-top:8px}
+  .flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11px}
+  .ar{color:var(--accent);font-weight:700}
+  .note{font-size:11px;color:var(--muted);margin-top:10px}
+</style>
+
+<h1>⚖️ Agentic RAG — Hỏi-đáp pháp luật VN</h1>
+<div class="sub">MVP đợt này = <b>Retrieval layer + benchmark</b>. Agent (Deep Agents) + Gradio UI = phase sau.</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>📊 Benchmark 5 chiến lược <span class="tag mvp">MVP — deliverable chính</span></h2>
+    <div class="cap">Recall@5 &amp; NDCG@10 trên gold set câu hỏi pháp luật (số minh hoạ — sẽ đo thật)</div>
+    <table>
+      <tr><th>Chiến lược</th><th>Recall@5</th><th>NDCG@10</th><th>Latency</th></tr>
+      <tr><td>Dense (Chroma)</td><td class="num">0.31</td><td class="num">0.28</td><td class="num">~90ms</td></tr>
+      <tr><td>BM25</td><td class="num">0.38</td><td class="num">0.34</td><td class="num">~30ms</td></tr>
+      <tr><td>Hybrid + RRF</td><td class="num">0.44</td><td class="num">0.39</td><td class="num">~140ms</td></tr>
+      <tr class="best"><td>Graph traversal</td><td class="num">0.44</td><td class="num">0.40</td><td class="num">~200ms</td></tr>
+      <tr><td>Reranker <span class="tag soon">optional</span></td><td class="num">0.50</td><td class="num">0.45</td><td class="num">~390ms</td></tr>
+    </table>
+    <div class="note">Mục tiêu: chỉ ra chiến lược nào hợp loại câu hỏi nào (graph cho câu "sửa đổi/dẫn chiếu").</div>
+  </div>
+
+  <div class="card">
+    <h2>🔎 Retrieval theo loại câu hỏi <span class="tag mvp">MVP</span></h2>
+    <div class="cap">Mỗi chiến lược mạnh ở một nhóm câu hỏi</div>
+    <p><span class="badge">Dense</span> câu hỏi ngữ nghĩa chung</p>
+    <p><span class="badge">BM25</span> chứa số hiệu văn bản / điều luật</p>
+    <p><span class="badge">Hybrid+RRF</span> kết hợp từ khóa + ngữ nghĩa</p>
+    <p><span class="badge" style="border-color:#a371f7;color:#a371f7">Graph</span> "Nghị định nào sửa đổi Điều 5?" — đa bước, theo quan hệ văn bản</p>
+    <div class="flow">
+      <span class="step">Câu hỏi</span><span class="ar">→</span>
+      <span class="step">seed: dense</span><span class="ar">→</span>
+      <span class="step">traverse quan hệ (sửa đổi/dẫn chiếu)</span><span class="ar">→</span>
+      <span class="step">mở rộng ngữ cảnh</span>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:1 / -1">
+    <h2>💬 Gradio UI <span class="tag soon">PHASE SAU — chưa làm đợt này</span></h2>
+    <div class="cap">Phác thảo: agent tự chọn chiến lược, trả lời có dẫn nguồn văn bản</div>
+    <div class="qbox"><input value="Nghị định nào sửa đổi Sắc lệnh 103/SL?"><button class="btn">Hỏi</button></div>
+    <div class="ans">
+      Sắc lệnh 103/SL được sửa đổi bởi … <b>[VB1]</b>. Văn bản này căn cứ … <b>[VB2]</b>.
+      <div class="src">[VB1] Nghị định …/… · cơ quan: Chính phủ · quan hệ: <i>sửa đổi</i> · doc_id 10420</div>
+      <div class="src">[VB2] Sắc lệnh 103/SL · 05/06/1950 · trạng thái: Hết hiệu lực · doc_id 4260</div>
+    </div>
+    <div class="note">Agent (Deep Agents): Reason → chọn tool (graph) → Observe → trả lời. Build ở phase sau khi retrieval layer xong.</div>
+  </div>
+</div>
